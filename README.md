@@ -1,77 +1,329 @@
-# Guided Learning · 一道一道学
+# Guided Learning
 
-把一张练习卷交给 AI，让它**每次只问一步，等你回答**。你可以只回一个数字、一个选项，或者说「我卡住了」。它会根据这次回答，决定接下来讲什么。
+Turn a worksheet, a code snippet, or a topic into a conversation. **Your tutor asks one small question and waits for your attempt.** If you get stuck, it changes the hint. If you get a step right, it builds on that step.
 
-[English quick start](#english-quick-start) · [教学规则](skills/guided-learning/SKILL.md) · [试教用例](EVALS.md) · [MIT](LICENSE)
+[Install by agent](#install-by-agent) · [Try a lesson](#try-a-lesson) · [Verify](#verify-the-installation) · [Manual setup](#manual-setup) · [Troubleshooting](#troubleshooting)
 
-## 试一轮
+## Quick install in PowerShell
 
-> **学生**　一道一道教我，别先说答案。自行车店有 18 个轮子，每辆三轮车用 3 个轮子，可以装几辆？
->
-> **老师**　先想象你在给车轮分堆，一堆刚好装一辆车。每堆要放几个轮子？
->
-> **学生**　3。
->
-> **老师**　对，每堆 3 个。那 18 个轮子可以分成几堆？
->
-> **学生**　54？
->
-> **老师**　先检查一下数量。两堆要用掉 6 个轮子。照这样每次拿走 3 个，18 里有几个 3？
->
-> **学生**　6。
->
-> **老师**　对，能装 6 辆。用 6 × 3 = 18 检查，轮子正好用完。
+Open PowerShell on the machine where your agent runs. With [Node.js LTS](https://nodejs.org/en/download) and [Git](https://git-scm.com/downloads) installed, run this for a personal installation across projects.
 
-这里最重要的是答错后的那一轮。老师保留了学生已经弄清的「每堆 3 个」，换一种方式让学生自己纠正运算。
-
-## 在 Codex 中使用
-
-如果已经安装，直接附上练习题或输入一个主题。
-
-```text
-$guided-learning 把我当成第一次学化学，从第 1 题开始。
-题目里的英文关键词保留，用中文解释。每次等我回答再继续。
+```powershell
+npx skills add Gold-Blooded-ai/guided-learning --skill guided-learning -g
 ```
 
-没有题单也可以试试 `$guided-learning 用买东西的例子带我学百分比`。
+If npm asks to download `skills`, review the package name and confirm. The [Skills CLI](https://github.com/vercel-labs/skills) may detect your agents or ask you to choose. To target one agent directly, use a command below **instead of** running both.
 
-| 你说 | 接下来会怎样 |
+Start a fresh chat in your agent and send this message.
+
+```text
+Use Guided Learning to teach me percentages. Start with a shopping example.
+Ask one question, then wait for me to try.
+```
+
+The first reply should leave you something to work out. A number, a guess, or “I don't know” is enough to continue.
+
+## Install by agent
+
+Choose **one** installation scope. These commands pin the installer to [version 1.12.2](https://github.com/vercel-labs/skills/blob/v1.12.2/docs/agents.md) and fetch Guided Learning from this repository. They work as single lines in PowerShell.
+
+| Flag | What it does |
 | --- | --- |
-| 「只给一点提示」 | 指出值得注意的条件，把判断留给你 |
-| 「还是没懂」 | 换成小数字、生活例子或一张小表 |
-| 「我觉得你看错题了」 | 重看题干，指出哪个字或符号会改变结论 |
-| 「直接讲这题」 | 给出这一题的解法 |
-| 「跳到第 5 题」 | 转到指定题号 |
-| 「今天先到这里，帮我复盘」 | 回顾已掌握的方法和需要再练的一步 |
+| `-g` | Installs for your user account across projects. |
+| `-p` | Installs in the current project. Open that folder in PowerShell first. |
+| `-a` | Selects one or more agent IDs, separated by spaces. |
+| `--copy` | Copies the files so Windows does not need to create symbolic links. |
+| `-y` | Accepts the Skills CLI prompts, including replacement of an existing copy. Omit it to review the choices. |
 
-### 安装
+Preview the available skill without installing it.
 
-可以在 Codex 里发送下面这句，也可以手动复制。
+```powershell
+npx skills add Gold-Blooded-ai/guided-learning --list
+```
+
+### Common agents
+
+**Codex**
+
+```powershell
+npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a codex --copy -y
+```
+
+**Claude Code**
+
+```powershell
+npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a claude-code --copy -y
+```
+
+**Cursor**
+
+```powershell
+npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a cursor --copy -y
+```
+
+| Agent | PowerShell command for your user account |
+| --- | --- |
+| GitHub Copilot | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a github-copilot --copy -y` |
+| Gemini CLI | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a gemini-cli --copy -y` |
+| OpenCode | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a opencode --copy -y` |
+| Windsurf | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a windsurf --copy -y` |
+| Cline | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a cline --copy -y` |
+| Roo Code | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a roo --copy -y` |
+| Kilo Code | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a kilo --copy -y` |
+| Antigravity | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a antigravity --copy -y` |
+| OpenClaw | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a openclaw --copy -y` |
+| Kimi Code CLI | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a kimi-code-cli --copy -y` |
+| Qwen Code | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a qwen-code --copy -y` |
+| Trae | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a trae --copy -y` |
+| Trae CN | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a trae-cn --copy -y` |
+
+### More agents
+
+Expand a group to find your agent. For a project installation, replace `-g` with `-p`.
+
+<details>
+<summary>A through F</summary>
+
+| Agent | PowerShell command for your user account |
+| --- | --- |
+| AdaL | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a adal --copy -y` |
+| AiderDesk | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a aider-desk --copy -y` |
+| Amp | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a amp --copy -y` |
+| Antigravity CLI | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a antigravity-cli --copy -y` |
+| AstrBot | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a astrbot --copy -y` |
+| Augment | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a augment --copy -y` |
+| Autohand Code CLI | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a autohand-code --copy -y` |
+| Code Studio | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a codestudio --copy -y` |
+| CodeArts Agent | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a codearts-agent --copy -y` |
+| CodeBuddy | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a codebuddy --copy -y` |
+| Codemaker | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a codemaker --copy -y` |
+| Command Code | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a command-code --copy -y` |
+| Continue | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a continue --copy -y` |
+| Cortex Code | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a cortex --copy -y` |
+| Crush | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a crush --copy -y` |
+| Deep Agents | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a deepagents --copy -y` |
+| Devin for Terminal | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a devin --copy -y` |
+| Dexto | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a dexto --copy -y` |
+| Droid | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a droid --copy -y` |
+| Firebender | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a firebender --copy -y` |
+| ForgeCode | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a forgecode --copy -y` |
+| fx | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a fx --copy -y` |
+
+</details>
+
+<details>
+<summary>G through O</summary>
+
+| Agent | PowerShell command for your user account |
+| --- | --- |
+| Goose | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a goose --copy -y` |
+| Grok Build | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a grok --copy -y` |
+| IBM Bob | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a bob --copy -y` |
+| inference.sh | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a inference-sh --copy -y` |
+| Jazz | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a jazz --copy -y` |
+| Junie | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a junie --copy -y` |
+| Kimchi | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a kimchi --copy -y` |
+| Kiro CLI | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a kiro-cli --copy -y` |
+| Kode | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a kode --copy -y` |
+| Lingma | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a lingma --copy -y` |
+| Loaf | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a loaf --copy -y` |
+| MCPJam | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a mcpjam --copy -y` |
+| MiniMax Code | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a minimax-code --copy -y` |
+| Mistral Vibe | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a mistral-vibe --copy -y` |
+| Moxby | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a moxby --copy -y` |
+| Mux | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a mux --copy -y` |
+| Neovate | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a neovate --copy -y` |
+| Ona | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a ona --copy -y` |
+| OpenHands | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a openhands --copy -y` |
+
+</details>
+
+<details>
+<summary>P through Z</summary>
+
+| Agent | PowerShell command for your user account |
+| --- | --- |
+| Pi | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a pi --copy -y` |
+| Pochi | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a pochi --copy -y` |
+| Posit Assistant | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a posit-assistant --copy -y` |
+| Qoder | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a qoder --copy -y` |
+| Qoder CN | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a qoder-cn --copy -y` |
+| Reasonix | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a reasonix --copy -y` |
+| Rovo Dev | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a rovodev --copy -y` |
+| Sarvam Code | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a sarvam-code --copy -y` |
+| Tabnine CLI | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a tabnine-cli --copy -y` |
+| Terramind | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a terramind --copy -y` |
+| Tinycloud | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a tinycloud --copy -y` |
+| Warp | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a warp --copy -y` |
+| ZCode | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a zcode --copy -y` |
+| Zed | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a zed --copy -y` |
+| Zencoder | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a zencoder --copy -y` |
+| Zenflow | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a zenflow --copy -y` |
+
+</details>
+
+### Project installs
+
+For a single study folder, open it in PowerShell and run the following command. Substitute the agent ID you use for `codex`.
+
+```powershell
+npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -p -a codex --copy -y
+```
+
+The CLI lists Eve, PromptScript, and Replit as project-only. The project commands below also cover Hermes Agent and the Universal target, whose global paths can vary by environment.
+
+| Target | PowerShell command for the current project |
+| --- | --- |
+| Eve | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -p -a eve --copy -y` |
+| PromptScript | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -p -a promptscript --copy -y` |
+| Replit | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -p -a replit --copy -y` |
+| Hermes Agent | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -p -a hermes-agent --copy -y` |
+| Universal | `npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -p -a universal --copy -y` |
+
+### Several agents at once
+
+For example, to use the same skill in Codex, Claude Code, and Cursor, run this once.
+
+```powershell
+npx skills@1.12.2 add Gold-Blooded-ai/guided-learning --skill guided-learning -g -a codex claude-code cursor --copy -y
+```
+
+Many agents read a shared `.agents/skills` folder. Selecting a single target can make the skill visible to other agents that read the same folder. For WSL, SSH, containers, or a cloud workspace, run the installer inside the environment that actually hosts the agent.
+
+**Coverage.** The 78 target IDs above come from the [CLI's agent directory](https://github.com/vercel-labs/skills/blob/v1.12.2/docs/agents.md). We checked project installation paths in an isolated Windows environment. These checks cover file placement. Each agent controls skill discovery, permissions, and invocation.
+
+## Try a lesson
+
+Paste these prompts into the **agent chat**, not the terminal. Attach a worksheet if the client supports files, paste a single question, or name a topic and let the tutor invent a practice problem.
+
+| Where | First message |
+| --- | --- |
+| Codex | `$guided-learning Walk me through question 3. Ask me for the first step and wait.` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `/guided-learning Teach me to trace a Python loop. Let me predict each update.` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) and other agents with automatic skill selection | `Use the guided-learning skill. Give me one hint at a time and let me solve the problem.` |
+
+If your client has a skill picker, select **guided-learning** there. The tutor follows your language. You can also ask it to explain in one language while keeping the worksheet's technical terms in another.
+
+### What happens after a wrong answer?
+
+> **You** — A shop sells four pears for $12. How much would six pears cost? Help me work it out.
+>
+> **Tutor** — Let's find the price of one pear first. If you split $12 equally across four pears, what does one cost?
+>
+> **You** — $3.
+>
+> **Tutor** — Right, each pear costs $3. What would you pay for six?
+>
+> **You** — $9?
+>
+> **Tutor** — Keep the $3 price. Imagine putting one $3 sticker on each pear. How many stickers would you add up for six pears?
+>
+> **You** — Six. Oh, so $18.
+>
+> **Tutor** — Exactly. Six lots of $3 make $18. When the quantity changes, find the price per item first.
+
+The tutor keeps the correct unit price and changes the representation. You still make the decision about which operation to use.
+
+### Control the pace
+
+| Send this | What to expect |
+| --- | --- |
+| “Assume I've never studied this.” | A plain-language explanation and a small first step. |
+| “Just a hint.” | One clue, with the choice or calculation left to you. |
+| “I still don't get it.” | A simpler example, analogy, or partially filled table. |
+| “The symbol looks different in the photo.” | A recheck of the relevant detail before grading. |
+| “Show me this solution.” | A direct explanation for the current problem. |
+| “Skip to question 7.” | A jump to the requested item. |
+| “Stop and recap.” | A short review of the method and the step that needed help. |
+
+### More starting points
+
+- **Chemistry** — “Give me a reaction and help me build an ICE table. Leave unknown cells blank until I try.”
+- **Programming** — “Teach me loops using three numbers. Ask for one prediction per iteration.”
+- **Reading** — “Help me identify the author's claim. Let me choose a sentence as evidence.”
+- **Exam review** — “Start with the first unsolved question. If I miss one, let me retry before moving on.”
+
+## Verify the installation
+
+Run the command matching the scope you chose. Look for `guided-learning` and the source `Gold-Blooded-ai/guided-learning`.
+
+```powershell
+# Personal installation
+npx skills@1.12.2 list -g
+
+# Project installation, from the project root
+npx skills@1.12.2 list
+```
+
+The CLI may group several clients under a shared path. If an agent's name is missing, check the file before reinstalling. Each command below returns `True` when that particular copy exists. Only the path for your setup needs to match.
+
+```powershell
+# Shared personal directory used by Codex, Cursor, and other clients
+Test-Path "$HOME/.agents/skills/guided-learning/SKILL.md"
+
+# Claude Code personal directory
+Test-Path "$HOME/.claude/skills/guided-learning/SKILL.md"
+
+# Shared project directory
+Test-Path "./.agents/skills/guided-learning/SKILL.md"
+```
+
+For other paths, see the [agent directory](https://github.com/vercel-labs/skills/blob/v1.12.2/docs/agents.md). To check tutoring behavior, try the [practice cases](EVALS.md) in a fresh chat.
+
+## Manual setup
+
+### Codex skill installer
+
+If you already use Codex's skill installer, send this in Codex chat as an alternative to PowerShell.
 
 ```text
 $skill-installer Install https://github.com/Gold-Blooded-ai/guided-learning/tree/main/skills/guided-learning
 ```
 
-手动安装时，下载本仓库，把 [`skills/guided-learning`](skills/guided-learning) 整个目录放入 `~/.codex/skills/`。若已设置 `CODEX_HOME`，使用它的 `skills` 子目录。目标结构如下。
+This installer normally uses `$CODEX_HOME/skills` or `~/.codex/skills`. If you used this method, check that directory before creating another copy with `npx`.
+
+### Without Node.js
+
+1. [Download the repository ZIP](https://github.com/Gold-Blooded-ai/guided-learning/archive/refs/heads/main.zip) and extract it.
+2. Open the extracted `skills` directory and copy the entire [`guided-learning` folder](skills/guided-learning).
+3. Put the folder inside your agent's skills directory. Keep `SKILL.md` directly inside `guided-learning`.
+4. Reload the agent and start a new conversation.
 
 ```text
-skills/
+<skills directory>/
 └── guided-learning/
     ├── SKILL.md
     └── agents/
         └── openai.yaml
 ```
 
-重新启动 Codex 后用 `$guided-learning` 开始。Skill 仅包含教学指令和界面信息，无需运行项目脚本。模型可能误读图片或算错，请在有疑问时核对题干和单位。
+The skill contains instructions and optional interface metadata. It has no runtime scripts or API keys. If your chat app cannot load local skills, paste the body of [SKILL.md](skills/guided-learning/SKILL.md) after the YAML header into a fresh conversation, followed by your problem. That applies the instructions to that conversation only.
 
-## English quick start
+## Update or remove
 
-Guided Learning is a conversational tutoring skill. It keeps one problem active, waits for an attempt, and adapts the next hint to what the learner actually did. It works in the learner’s language across subjects.
+For CLI-managed installations, choose one command at a time. Check for local edits before updating. Removing a shared copy can affect every agent reading it.
 
-Copy [the skill directory](skills/guided-learning) to `~/.codex/skills/guided-learning` or use the installer prompt above. Restart Codex and try this with a worksheet or a topic.
+| Action | Personal | Current project |
+| --- | --- | --- |
+| Check | `npx skills@1.12.2 check guided-learning -g` | `npx skills@1.12.2 check guided-learning -p` |
+| Update | `npx skills@1.12.2 update guided-learning -g` | `npx skills@1.12.2 update guided-learning -p` |
+| Remove | `npx skills@1.12.2 remove guided-learning -g` | `npx skills@1.12.2 remove guided-learning` |
 
-```text
-$guided-learning Teach me how to trace a loop. Start with a tiny example and wait for my prediction after each step.
-```
+For a manual installation, replace just the `guided-learning` folder to update it, or remove that folder to uninstall it.
 
-If you want to contribute, try a [practice case](EVALS.md) and describe the first turn where the tutor loses track or gives away too much. Use invented examples to keep student information private.
+## Troubleshooting
+
+| Symptom | What to try |
+| --- | --- |
+| PowerShell blocks `npx.ps1` | Use `npx.cmd` in place of `npx` in the same command. You can keep your execution policy unchanged. |
+| PowerShell cannot find `npx` or `git` | Open a new terminal after installation. Check `node --version`, `npx.cmd --version`, and `git --version`. |
+| GitHub cloning fails | Check access to the [public repository](https://github.com/Gold-Blooded-ai/guided-learning) or use the ZIP instructions above. |
+| The files exist but the skill is missing | Confirm the project root, user account, and local or remote environment. Reload the client and check its skill settings. |
+| The agent gives the whole answer | Start a new chat, explicitly select the skill, and ask for “one hint, then wait for my attempt.” |
+| You see two copies | Check for a previous manual or Codex installation alongside the CLI copy. Keep local changes before removing duplicates. |
+
+## Contributing
+
+Read the [teaching instructions](skills/guided-learning/SKILL.md) and try a [practice case](EVALS.md). When reporting a problem, include the agent, the prompt, and the first turn that went wrong. Use invented examples to protect student privacy.
+
+Released under the [MIT License](LICENSE).
