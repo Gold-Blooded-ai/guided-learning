@@ -1,0 +1,4 @@
+interface:
+  display_name: "Guided Learning"
+  short_description: "Practice one problem at a time with adaptive hints"
+  default_prompt: "Use $guided-learning to teach me one problem at a time. Give me one hint and wait for my attempt."
