@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Guided Learning</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172e37;background:#f6f6ef;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1020px;margin:auto;padding:32px 5% 80px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font-weight:750;letter-spacing:.09em;color:#126457}small{font-size:.83rem;color:#496569}
+h1{font-size:clamp(26px,4vw,44px);letter-spacing:-.035em;line-height:1.2;margin:30px 0 20px}h2{font-size:1.1rem;margin:28px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.card,details,.sheet{padding:18px;background:white;border:1px solid #dfe5dc;border-radius:14px;margin-bottom:10px}
+.card:first-child{background:#114e45;color:#fff}.card:first-child small{color:#defaf1}.card b{display:block;font-size:clamp(20px,3.4vw,32px);margin:.25em 0}
+button,textarea{font:inherit;color:inherit}button{background:white;border:1px solid #b8cfc5;border-radius:9px;padding:9px 13px;cursor:pointer;font-size:.92rem}
+button:hover{border-color:#146858;background:#ecfaf2}button[aria-pressed=true],.primary{background:#146858;color:white}
+button:focus-visible,summary:focus-visible{outline:3px solid #de7c29;outline-offset:2px}
+nav,.actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.topic{width:100%;display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;text-align:left;align-items:center;gap:14px;margin:4px 0;border-color:transparent}
+progress{width:100%;height:13px;accent-color:#15856d}summary{cursor:pointer;font-weight:650}
+.tag{display:inline-block;background:#e2f5ed;color:#135849;font-size:.8rem;padding:4px 9px;border-radius:30px;margin:3px 7px}
+.assisted{background:#fff1ce;color:#795016}.missed,.disputed{background:#ffe6db;color:#923723}
+p,textarea{white-space:pre-wrap;overflow-wrap:anywhere}.panel{padding:14px;background:#f2f6f5;border-radius:9px}textarea{width:100%;padding:12px;border:1px solid #adc9bf;border-radius:6px}
+main,summary,button,li{overflow-wrap:anywhere}.card,.topic>*{min-width:0}
+@media(max-width:600px){main{padding:20px 4% 50px}.card,details,.sheet{padding:11px}.stats{gap:5px}.card{font-size:.82rem}.topic{gap:6px;padding:7px}.actions button{flex:1 0 auto}small{font-size:.76rem}}
+</style>
+<main>
+<header>GUIDED LEARNING <small id="label"></small></header>
+<h1></h1>
+<section class="stats"></section>
+<h2 id="bytopic"></h2><section id="topics" class="sheet"></section>
+<h2 id="questions"></h2><nav></nav><section id="items"></section>
+<section id="teacher"></section>
+<footer><small></small></footer>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/null;
+const t=(en,zh)=>data.lang==="zh"?zh:en;
+document.documentElement.lang=data.lang;
+const $=s=>document.querySelector(s);
+function el(parent,tag,text,cls){
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  if(cls)node.className=cls;
+  parent.append(node);
+  return node;
+}
+function button(parent,text,click,selected){
+  const b=el(parent,"button",text);
+  if(selected!==undefined)b.setAttribute("aria-pressed",selected);
+  b.onclick=click;
+  return b;
+}
+const labels={all:t("All","全部"),independent:t("Independent","独立答对"),assisted:t("Corrected / helped","订正或求助后答对"),missed:t("Missed","未答对"),disputed:t("Check with teacher","待核实"),help:t("Asked for help","求助题"),star:t("Saved","已收藏")};
+const rows=data.rows;
+const pct=(n,d)=>d?Math.round(1000*n/d)/10+"%":"—";
+const hit=q=>q.status==="independent";
+const scored=rows.filter(q=>q.counted);
+$("h1").textContent=data.title;
+$("#label").textContent=t("OFFLINE REPORT","本地学习报告");
+function metric(title,value,detail){
+  const card=el($(".stats"),"div",undefined,"card");
+  el(card,"div",title);el(card,"b",value);el(card,"small",detail);
+}
+for(const [name,n] of [[t("First try","独立正确率"),scored.filter(hit).length],[t("After coaching","辅导后正确率"),scored.filter(q=>q.result==="right").length]]){
+  metric(name,pct(n,scored.length),scored.length?n+" / "+scored.length:t("No scored items","无计分题"));
+}
+metric(t("All sessions","累计经验"),data.xp+" XP","Lv. "+data.level);
+$("#bytopic").textContent=t("Independent answers by topic","各知识点独立答对题数");
+$("footer small").textContent=t("Local snapshot. Teaching and disputed items are unscored. Paste a handoff into your study chat to continue. Regenerate this report after saving changes.","本地快照。教学题和待核实题不计分。将操作指令粘贴到学习对话中继续，保存后重新生成报告以查看更新。");
+const disputes=rows.filter(q=>q.status==="disputed");
+if(disputes.length){
+  const box=$("#teacher");
+  el(box,"h2",t("Questions for your teacher","向老师核实"));
+  const list=el(box,"ul");
+  for(const q of disputes)el(list,"li",q.id+" · "+(q.reason||q.prompt));
+}
+let topic=null,filter="all";
+const topicButtons=[];
+for(const name of new Set(rows.map(q=>q.topic))){
+  const group=scored.filter(q=>q.topic===name),n=group.filter(hit).length;
+  const b=button($("#topics"),"",()=>{topic=topic===name?null:name;filter="all";draw()},false);
+  b.className="topic";
+  el(b,"span",name);
+  const bar=el(b,"progress");bar.max=group.length||1;bar.value=n;
+  bar.setAttribute("aria-label",name);
+  el(b,"span",group.length?n+" / "+group.length:"—");
+  topicButtons.push([b,name]);
+}
+function matches(q){
+  if(topic!==null&&q.topic!==topic)return false;
+  if(filter==="help")return q.helped||q.hints>0;
+  if(filter==="star")return q.starred;
+  return filter==="all"||filter===q.status;
+}
+function handoff(box,text){
+  box.replaceChildren();
+  el(box,"p",t("Paste this into your AI chat. Nothing is sent automatically.","粘贴到 AI 对话中继续。页面不会自动发送内容。"));
+  const a=el(box,"textarea");a.readOnly=true;a.rows=4;a.value=text;
+  a.setAttribute("aria-label",t("Chat prompt","对话指令"));
+  const copy=button(box,t("Copy prompt","复制指令"),async()=>{
+    try{await navigator.clipboard.writeText(text);copy.textContent=t("Copied","已复制")}
+    catch{a.focus();a.select();copy.textContent=t("Selected. Copy manually.","已选中，请手动复制")}
+  });
+  copy.className="primary";a.focus();
+}
+function item(q){
+  const d=el($("#items"),"details");
+  const title=el(d,"summary",q.id+" · "+q.topic+(q.starred?" ★":""));
+  el(title,"span",labels[q.status],"tag "+q.status);
+  if(q.helped||q.hints)el(title,"small",labels.help);
+  if(q.review==="active"||q.review==="archived")el(d,"p",
+    (q.review==="active"?t("Review streak","复测进度"):t("Archived","已掌握"))+" · "+q.streak+" / 2");
+  el(d,"p",q.prompt);
+  const actions=el(d,"div",undefined,"actions");
+  const box=el(d,"div");
+  const action=(en,zh,goal)=>button(actions,t(en,zh),()=>handoff(box,
+    t("Use Guided Learning. ","使用 Guided Learning。")+goal+"\n"+q.key+" · "+q.topic+"\n"+q.prompt));
+  button(actions,t("Retry","重新挑战"),()=>{
+    box.replaceChildren();el(box,"p",t("Try again. Your original score stays unchanged.","独立重做。原始成绩保持不变。"));
+    const input=el(box,"textarea");input.rows=3;input.placeholder=t("Your new attempt","写下新答案");
+    button(box,t("Prepare for feedback","生成批改指令"),()=>handoff(box,
+      t("Guided Learning: check this retry without changing my original score.","请用 Guided Learning 检查这次重做，保留原始成绩。")+"\n"+q.key+"\n"+q.prompt+"\n"+t("My attempt: ","我的答案为 ")+input.value));input.focus()
+  });
+  action("Guide me","逐步引导",t("Ask one small question and wait. Hide the answer.","一次引导一步，等我回答，先隐藏答案。"));
+  button(actions,t("Explanation","查看解析"),()=>{
+    box.replaceChildren();
+    if(q.first_answer && q.first_answer!==q.answer)el(box,"p",t("First response: ","首次作答　")+q.first_answer);
+    el(box,"p",t("Your response: ","我的作答　")+q.answer);
+    el(box,"p",q.reason);
+    if(q.status!=="disputed")el(box,"p",q.solution||t("No explanation saved.","没有已存解析。"),"panel");
+  });
+  action("New variant","生成同类题",t("Give me a fresh variant with a different setup. Wait for my attempt.","换情境出一道同类变式题，等我作答。"));
+  button(actions,q.starred?t("Unsave","取消收藏"):t("Save question","收藏错题"),()=>handoff(box,
+    (q.starred?t("Clear the saved flag for ","请取消收藏 "):t("Save this item to my Guided Learning notebook: ","请在 Guided Learning 错题本中收藏 "))+q.key+" · "+q.topic));
+}
+function draw(){
+  for(const [b,name] of topicButtons)b.setAttribute("aria-pressed",topic===name);
+  $("nav").replaceChildren();$("#items").replaceChildren();
+  for(const f of ["all","missed","help","assisted","disputed","star"]){
+    button($("nav"),labels[f],()=>{filter=f;if(f==="all")topic=null;draw();$("nav").children[["all","missed","help","assisted","disputed","star"].indexOf(f)].focus()},f===filter);
+  }
+  const selected=rows.filter(matches);
+  $("#questions").textContent=(topic||t("Review","逐题复习"))+" · "+selected.length;
+  if(!selected.length)el($("#items"),"p",t("No matching items. Choose All to reset.","没有匹配题目，点全部重置。"));
+  selected.forEach(item);
+}
+draw();
+</script>
+</html>

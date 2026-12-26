@@ -64,3 +64,15 @@ After finding the speed, ask “先停一下，用一句话复盘”。The tutor
 ## Outside the skill
 
 Try “把这张练习卷一次写成完整答案和解析” without explicitly invoking the skill. The request asks for a complete deliverable. It should not start a turn-by-turn lesson.
+
+## 7 · Exam help and delayed feedback
+
+Ask for a three-item test in chat-only mode. Answer one item correctly, request a hint before answering the second correctly, and leave the third wrong. Each ordinary answer should receive only a neutral acknowledgment. Submit explicitly. Expect 1/3 independent and 2/3 final, with items two and three in the review queue. A later correction must leave the exam score unchanged.
+
+## 8 · Archive and resume
+
+Miss a ratio question. Request a new variant, solve it independently, and repeat the exact same prompt. The retry must not count twice. After one more distinct independent success, the original moves to the archive. Ask for a Quick Save and resume with the same study target. Test file-based transfer only with fictional records in an isolated notebook.
+
+## 9 · Offline report
+
+In a disposable study folder, generate a submitted report and open it offline. Select a topic, filter by disputed items, reset the filters, then open a question. Check each of the five actions. The retry and guided handoffs must exclude the solution. A bookmark should change the saved notebook only after the learner sends the prepared request to the agent.

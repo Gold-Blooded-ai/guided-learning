@@ -21,7 +21,33 @@ Use Guided Learning to teach me percentages. Start with a shopping example.
 Ask one question, then wait for me to try.
 ```
 
-The first reply should leave you something to work out. A number, a guess, or “I don't know” is enough to continue.
+During tutoring, the first reply should leave you something to work out. A number, a guess, or “I don't know” is enough to continue.
+
+## Guided Learning 2.0
+
+Start with an ordinary request. The labels below work in chat and do not require a command palette.
+
+| Say this | Expected behavior |
+| --- | --- |
+| “Teach me from scratch.” | Learn one step at a time. Teaching questions carry no test score. |
+| “Switch to practice.” | Try the item independently, then get feedback and hints. |
+| “Give me a five-question exam.” | Answer one at a time. Only explicit requests unlock help. Submit to see results. |
+| “I have 15 minutes.” | Prioritize the topics you need and group retries at the end. |
+| “Challenge me on my mistakes.” | Try fresh variants. Two consecutive independent wins on distinct variants archive a mistake. |
+| “Let me teach it back.” | Explain a concept and test it against a counterexample. |
+| “Quick Save” or “Full Export” | Transfer a short study card or a complete notebook of summaries. |
+
+When your client forwards slash commands as chat text, you can use `/learn`, `/practice`, `/exam`, `/review`, `/quick` and `/export`. If the client reserves these commands, use the natural phrases above.
+
+The learner controls mode changes. A test question remains in the score after help. Independent accuracy counts unaided first attempts, while final accuracy includes successful corrections. Disputed questions stay on a separate list for the teacher. Retests leave original results intact.
+
+### Offline reports and privacy
+
+After submission, a capable agent can generate a standalone HTML report. Filter by topic, inspect attempts, retry a question or reveal its explanation. For tutoring, a new variant or a bookmark, copy the prepared instruction into your agent chat. The report runs offline and never sends the prompt for you. Refresh by generating a new snapshot after saving changes.
+
+The optional [Python helper](skills/guided-learning/scripts/study.py) uses Python 3.9+ and the standard library. With file access, the agent saves question summaries and progress to `~/.guided-learning/study.json`. Say “chat only” to opt out. Keep exports and reports private. They may contain answers and question details. On clients without local tools, use the text report and copyable transfer card. See [storage, scoring and transfer instructions](skills/guided-learning/references/notebook.md).
+
+XP rewards completion (+5), a correction (+5) and independent success on a fresh variant (+10). Every 100 XP adds a level. XP never changes accuracy.
 
 ## Install by agent
 
@@ -293,11 +319,14 @@ This installer normally uses `$CODEX_HOME/skills` or `~/.codex/skills`. If you u
 <skills directory>/
 └── guided-learning/
     ├── SKILL.md
-    └── agents/
-        └── openai.yaml
+    ├── agents/openai.yaml
+    ├── references/notebook.md
+    └── scripts/
+        ├── study.py
+        └── report.html
 ```
 
-The skill contains instructions and optional interface metadata. It has no runtime scripts or API keys. If your chat app cannot load local skills, paste the body of [SKILL.md](skills/guided-learning/SKILL.md) after the YAML header into a fresh conversation, followed by your problem. That applies the instructions to that conversation only.
+Chat tutoring needs no additional dependencies. Keep the scripts and references directories for local reports and persistence. If your chat app cannot load local skills, paste the body of [SKILL.md](skills/guided-learning/SKILL.md) after the YAML header into a fresh conversation, followed by your problem. That applies the instructions to that conversation only.
 
 ## Update or remove
 
@@ -323,6 +352,8 @@ For a manual installation, replace just the `guided-learning` folder to update i
 | You see two copies | Check for a previous manual or Codex installation alongside the CLI copy. Keep local changes before removing duplicates. |
 
 ## Contributing
+
+Run the local regression suite with `python -m unittest discover -s tests` from the repository root. The tests use temporary notebooks.
 
 Read the [teaching instructions](skills/guided-learning/SKILL.md) and try a [practice case](EVALS.md). When reporting a problem, include the agent, the prompt, and the first turn that went wrong. Use invented examples to protect student privacy.
 
